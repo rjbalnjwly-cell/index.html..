@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الطلبات - مطعم حاتي</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid #e94560;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .header h2 {
+            font-size: 1.2em;
+            margin-top: 10px;
+            color: #e0e0e0;
+        }
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .card-title {
+            font-size: 1.5em;
+            color: #e94560;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 10px;
+        }
+        input, select, textarea, button {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+        }
+        input, select, textarea {
+            background: rgba(255,255,255,0.95);
+            color: #222;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #e94560;
+        }
+        button {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 1.1em;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233,69,96,0.4);
+        }
+        button.success {
+            background: linear-gradient(135deg, #28a745, #218838);
+        }
+        button.info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+        }
+        button.warning {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #222;
+        }
+        button.danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+        .hidden { display: none !important; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+        .menu-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px 0;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .menu-item:hover {
+            border-color: #e94560;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(233,69,96,0.3);
+        }
+        .menu-item.selected {
+            border-color: #28a745;
+            background: rgba(40,167,69,0.2);
+        }
+        .menu-item h4 {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+        .menu-item .price {
+            color: #e94560;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .menu-item .desc {
+            color: #aaa;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .quantity-control button {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 1.2em;
+        }
+        .quantity-control span {
+            font-size: 1.3em;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        .order-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-right: 4px solid #e94560;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .order-item .item-name {
+            font-size: 1.1em;
+            color: #ffd700;
+        }
+        .order-item .item-qty {
+            color: #aaa;
+        }
+        .order-item .item-price {
+            color: #e94560;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .total-bar {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            font-weight: bold;
+        }
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(233,69,96,0.3);
+            border-color: #e94560;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .badge-success { background: #28a745; }
+        .badge-warning { background: #ffc107; color: #222; }
+        .badge-danger { background: #dc3545; }
+        .badge-info { background: #17a2b8; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(233,69,96,0.2);
+            color: #e94560;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 2.2em;
+            color: #e94560;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 1em;
+            color: #ccc;
+            margin-top: 8px;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 35px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #e94560;
+            text-align: center;
+        }
+        .modal-content h3 {
+            color: #e94560;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .small-btn {
+            width: auto;
+            padding: 10px 25px;
+            display: inline-block;
+            margin: 5px;
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 8px;
+        }
+        .cat-food { background: #e94560; }
+        .cat-drink { background: #17a2b8; }
+        .cat-dessert { background: #ffc107; color: #222; }
+        .cat-other { background: #6c757d; }
+        .notes-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 0.9em;
+            color: #aaa;
+            border-right: 3px solid #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الصفحة الرئيسية -->
+        <div id="page-home">
+            <div class="header">
+                <h1>🍽️ مطعم حاتي</h1>
+                <h2>نظام الطلبات والأوردرات</h2>
+            </div>
+            <div class="card" style="max-width: 500px; margin: 50px auto; text-align: center;">
+                <div class="card-title">🛎️ اختر طريقة الدخول</div>
+                <button onclick="showCustomerPage()" style="margin: 10px 0; font-size: 1.2em;">🛒 طلب جديد (عميل)</button>
+                <button class="info" onclick="showManagerPage()" style="margin: 10px 0; font-size: 1.2em;">👨‍💼 المدير</button>
+                <button class="success" onclick="showKitchenPage()" style="margin: 10px 0; font-size: 1.2em;">👨‍🍳 المطبخ</button>
+            </div>
+        </div>
+
+        <!-- صفحة العميل -->
+        <div id="page-customer" class="hidden">
+            <div class="header">
+                <h1>🍽️ مطعم حاتي</h1>
+                <h2>قائمة الطعام</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">👤 بيانات العميل</div>
+                <div class="grid-2">
+                    <input type="text" id="cust-name" placeholder="اسم العميل">
+                    <input type="text" id="cust-phone" placeholder="رقم التليفون">
+                </div>
+                <input type="text" id="cust-address" placeholder="العنوان / رقم الطاولة">
+                <select id="order-type">
+                    <option value="dine-in">🪑 داخل المطعم</option>
+                    <option value="takeaway">🥡 سفري (Takeaway)</option>
+                    <option value="delivery">🛵 توصيل (Delivery)</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 المنيو</div>
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="filterMenu('all')">الكل</div>
+                    <div class="nav-tab" onclick="filterMenu('food')">🍔 أكل</div>
+                    <div class="nav-tab" onclick="filterMenu('drink')">🥤 مشروبات</div>
+                    <div class="nav-tab" onclick="filterMenu('dessert')">🍰 حلويات</div>
+                </div>
+                <div id="menu-container"></div>
+            </div>
+
+            <div class="card" id="order-summary">
+                <div class="card-title">🛒 طلبك</div>
+                <div id="order-items"></div>
+                <div class="total-bar">
+                    💰 الإجمالي: <span id="total-price">0</span> جنيه
+                </div>
+                <button onclick="submitOrder()" style="font-size: 1.2em; margin-top: 15px;">✅ تأكيد الطلب</button>
+            </div>
+            <button onclick="showHome()" class="danger" style="margin-top: 20px;">🔙 رجوع</button>
+        </div>
+
+        <!-- صفحة تأكيد الطلب -->
+        <div id="page-confirm" class="hidden">
+            <div class="header">
+                <h1>✅ تم تأكيد الطلب</h1>
+            </div>
+            <div class="card" style="text-align: center; max-width: 600px; margin: 0 auto;">
+                <div style="font-size: 4em; margin: 20px 0;">🎉</div>
+                <h2 style="color: #28a745; margin-bottom: 20px;">تم استلام طلبك بنجاح!</h2>
+                <div id="confirm-details" style="text-align: right; margin: 20px 0;"></div>
+                <div class="total-bar" style="margin: 20px 0;">
+                    رقم الأوردر: <span id="order-number" style="color: #ffd700;"></span>
+                </div>
+                <button onclick="showCustomerPage()" style="margin: 10px;">🛒 طلب جديد</button>
+                <button onclick="showHome()" class="info" style="margin: 10px;">🏠 الرئيسية</button>
+            </div>
+        </div>
+
+        <!-- صفحة المدير -->
+        <div id="page-manager" class="hidden">
+            <div class="header">
+                <h1>👨‍💼 لوحة المدير</h1>
+                <h2>مطعم حاتي - إدارة الكل</h2>
+            </div>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="switchManagerTab('dashboard')">📊 إحصائيات</div>
+                <div class="nav-tab" onclick="switchManagerTab('menu')">🍽️ المنيو</div>
+                <div class="nav-tab" onclick="switchManagerTab('orders')">📋 الأوردرات</div>
+                <div class="nav-tab" onclick="switchManagerTab('completed')">✅ المكتملة</div>
+            </div>
+
+            <div id="mgr-dashboard" class="card">
+                <div class="card-title">📊 إحصائيات اليوم</div>
+                <div class="stats-grid" id="manager-stats"></div>
+            </div>
+
+            <div id="mgr-menu" class="card hidden">
+                <div class="card-title">🍽️ إدارة المنيو</div>
+                <div id="menu-list"></div>
+                <div style="margin-top: 25px; padding-top: 25px; border-top: 2px solid rgba(255,255,255,0.2);">
+                    <h4 style="color: #e94560; margin-bottom: 15px;">➕ إضافة صنف جديد</h4>
+                    <input type="text" id="new-item-name" placeholder="اسم الأكلة">
+                    <div class="grid-3">
+                        <input type="number" id="new-item-price" placeholder="السعر (جنيه)" min="0">
+                        <select id="new-item-cat">
+                            <option value="food">🍔 أكل</option>
+                            <option value="drink">🥤 مشروب</option>
+                            <option value="dessert">🍰 حلويات</option>
+                            <option value="other">📦 أخرى</option>
+                        </select>
+                        <input type="text" id="new-item-desc" placeholder="وصف / تفاصيل">
+                    </div>
+                    <button class="success" onclick="addMenuItem()">➕ إضافة للمنيو</button>
+                </div>
+            </div>
+
+            <div id="mgr-orders" class="card hidden">
+                <div class="card-title">📋 الأوردرات النشطة</div>
+                <div id="active-orders-list"></div>
+            </div>
+
+            <div id="mgr-completed" class="card hidden">
+                <div class="card-title">✅ الأوردرات المكتملة</div>
+                <div id="completed-orders-list"></div>
+            </div>
+
+            <button onclick="showHome()" class="danger" style="margin-top: 20px;">🔙 خروج</button>
+        </div>
+
+        <!-- صفحة المطبخ -->
+        <div id="page-kitchen" class="hidden">
+            <div class="header">
+                <h1>👨‍🍳 المطبخ</h1>
+                <h2>الأوردرات الواردة</h2>
+            </div>
+            <div class="card">
+                <div class="card-title">🔥 أوردرات قيد التحضير</div>
+                <div id="kitchen-orders"></div>
+            </div>
+            <button onclick="showHome()" class="danger" style="margin-top: 20px;">🔙 خروج</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== البيانات ====================
+        const defaultMenu = [
+            { id: 1, name: "كشري حاتي", price: 35, category: "food", desc: "كشري مصري أصلي بالصلصة والبصل المقلي" },
+            { id: 2, name: "طعمية حاتي", price: 15, category: "food", desc: "طعمية مقلية مقرمشة مع سلطة طحينة" },
+            { id: 3, name: "فول مدمس", price: 20, category: "food", desc: "فول بالزيت والليمون مع الخبز البلدي" },
+            { id: 4, name: "شاورما لحمة", price: 55, category: "food", desc: "شاورما لحمة مع خبز سوري وثومية" },
+            { id: 5, name: "شاورما فراخ", price: 45, category: "food", desc: "شاورما فراخ مع خبز سوري وثومية" },
+            { id: 6, name: "برجر حاتي", price: 65, category: "food", desc: "برجر لحمة 200جرام مع جبنة وخضار" },
+            { id: 7, name: "بيتزا مارجريتا", price: 50, category: "food", desc: "بيتزا بالجبنة والريحان والطماطم" },
+            { id: 8, name: "بيتزا ببروني", price: 70, category: "food", desc: "بيتزا بالببروني والجبنة الموزاريلا" },
+            { id: 9, name: "كفتة مشوية", price: 80, category: "food", desc: "كفتة لحمة مشوية مع طحينة وسلطة" },
+            { id: 10, name: "فراخ مشوية", price: 75, category: "food", desc: "فراخ مشوية على الفحم مع رز" },
+            { id: 11, name: "بيبسي", price: 15, category: "drink", desc: "علبة بيبسي 330 مل" },
+            { id: 12, name: "سفن أب", price: 15, category: "drink", desc: "علبة سفن أب 330 مل" },
+            { id: 13, name: "عصير مانجو", price: 25, category: "drink", desc: "عصير مانجو طبيعي طازج" },
+            { id: 14, name: "عصير برتقال", price: 25, category: "drink", desc: "عصير برتقال طازج مع لب" },
+            { id: 15, name: "شاي", price: 10, category: "drink", desc: "شاي مصري بالنعناع" },
+            { id: 16, name: "قهوة تركي", price: 20, category: "drink", desc: "قهوة تركي سادة أو بالهيل" },
+            { id: 17, name: "موهيتو", price: 30, category: "drink", desc: "موهيتو ليمون ونعناع منعش" },
+            { id: 18, name: "أم علي", price: 35, category: "dessert", desc: "أم علي ساخنة بالمكسرات" },
+            { id: 19, name: "كنافة", price: 40, category: "dessert", desc: "كنافة نابلسية بالقشطة" },
+            { id: 20, name: "بسبوسة", price: 25, category: "dessert", desc: "بسبوسة باللوز وشربات" },
+            { id: 21, name: "آيس كريم", price: 20, category: "dessert", desc: "كرة آيس كريم (فانيليا/شوكولاتة/ستراوبري)" },
+            { id: 22, name: "كريب نوتيلا", price: 45, category: "dessert", desc: "كريب بالنوتيلا والموز والفستق" }
+        ];
+
+        function getData(key, defaultVal) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultVal;
+        }
+        function setData(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+        }
+
+        let menu = getData('menu', defaultMenu);
+        let orders = getData('orders', []);
+        let currentOrder = [];
+        let currentFilter = 'all';
+
+        // ==================== صفحة العميل ====================
+        function showCustomerPage() {
+            hideAllPages();
+            document.getElementById('page-customer').classList.remove('hidden');
+            currentOrder = [];
+            renderMenu();
+            renderOrder();
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('cust-address').value = '';
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            let filtered = menu;
+            if (currentFilter !== 'all') {
+                filtered = menu.filter(item => item.category === currentFilter);
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const catClass = 'ca
